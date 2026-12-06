@@ -1,0 +1,19 @@
+{
+ "name": "CheLearns",
+ "short_name": "CheLearns",
+ "description": "Шахматы от нуля до гроссмейстера. Бесплатно.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0f5a3e",
+ "theme_color": "#0f5a3e",
+ "lang": "ru",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
