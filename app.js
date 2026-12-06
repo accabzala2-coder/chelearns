@@ -609,7 +609,7 @@ function viewOnline(code){const v=$('#view');onNetHook=null;
  if(code&&/^[a-z0-9]{4,8}$/.test(code)){const tryJoin=()=>{if(NET.state==='on'||NET.state==='peer')joinLive(code,{role:'guest'});else if(NET.state==='wait')setTimeout(tryJoin,500);else toast('Живая игра недоступна в этом просмотре')};tryJoin()}
  cleanup=()=>{onNetHook=null}}
 
-async function joinLive(code,opt){if(!NET.room)return;if(cleanup){cleanup();cleanup=null}let gr;try{gr=await NET.room.join('g-'+code,opt.role)}catch(e){toast(e&&e.message==='busy'?'Такой код уже занят — создай новую игру':'Не удалось подключиться к игре. Проверь интернет и код.');if(STANDALONE)viewOnline();return}
+async function joinLive(code,opt){if(!NET.room)return;if(cleanup){cleanup();cleanup=null}let gr;try{gr=await NET.room.join('g-'+code,opt.role)}catch(e){if(STANDALONE&&!(e&&e.message==='busy')&&!opt._r){opt._r=1;return joinLive(code,opt)}toast(e&&e.message==='busy'?'Такой код уже занят — создай новую игру':'Не удалось подключиться к игре. Проверь интернет и код.');if(STANDALONE)viewOnline();return}
  const v=$('#view');const L={code,gr,role:opt.role,hostCol:opt.col||null,tc:opt.tc??null,g:1,color:null,ch:new Chess(),over:false,opp:null,oppPeer:null,clk:null,turnStart:0,alive:true,left:0,drawSeen:0,last:null,started:false};NET.game=L;lobbyPresence();
  const pres=extra=>gr.presence({...myCard(),role:L.role,g:L.g,...(L.role==='host'?{hc:L.hostCol,tc:L.tc}:{}),...(extra||{})}).catch(()=>{});
  v.innerHTML=gameShell(`<span class="av" id="oav">?</span><div><b id="onm">Ждём соперника…</b><small id="oel"></small></div><div class="clock" id="cto">—</div>`,`<span class="av">${esc(S.nick[0])}</span><div><b>${esc(S.nick)}</b><small>${S.elo} Эло</small></div><div class="clock" id="cbo">—</div>`,
