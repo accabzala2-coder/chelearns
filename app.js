@@ -36,28 +36,30 @@ save();
 
 /* ================= sound ================= */
 const SFX={ctx:null,nb:null,
- ac(){if(!S.sound)return null;try{if(!this.ctx){this.ctx=new (window.AudioContext||window.webkitAudioContext)();this.out=this.ctx.createGain();this.out.connect(this.ctx.destination);const len=this.ctx.sampleRate*.25;this.nb=this.ctx.createBuffer(1,len,this.ctx.sampleRate);const d=this.nb.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2)}if(this.ctx.state==='suspended')this.ctx.resume();this.out.gain.value=S.vol;return this.ctx}catch(e){return null}},
- knock(t,f,g,dec){const c=this.ctx;const n=c.createBufferSource();n.buffer=this.nb;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=1.4;const ga=c.createGain();ga.gain.setValueAtTime(g,t);ga.gain.exponentialRampToValueAtTime(.0005,t+dec);n.connect(bp);bp.connect(ga);ga.connect(this.out);n.start(t);n.stop(t+dec+.02);
-  const o=c.createOscillator(),og=c.createGain();o.type='sine';o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(80,t+.07);og.gain.setValueAtTime(g*.55,t);og.gain.exponentialRampToValueAtTime(.0005,t+.08);o.connect(og);og.connect(this.out);o.start(t);o.stop(t+.1)},
+ ac(){if(!S.sound)return null;try{if(!this.ctx){this.ctx=new (window.AudioContext||window.webkitAudioContext)();this.out=this.ctx.createGain();const comp=this.ctx.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=4;this.out.connect(comp);comp.connect(this.ctx.destination);const len=Math.floor(this.ctx.sampleRate*.12);this.nb=this.ctx.createBuffer(1,len,this.ctx.sampleRate);const d=this.nb.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}if(this.ctx.state==='suspended')this.ctx.resume();this.out.gain.value=S.vol;return this.ctx}catch(e){return null}},
+ tok(t,o={}){const c=this.ctx;const g=o.g??.7,dec=o.dec??.032,body=o.body??760,bg=o.bg??.32,bd=o.bd??.065;
+  const n=c.createBufferSource();n.buffer=this.nb;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=o.hp??1500;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=o.bp??3100;bp.Q.value=o.q??1.1;const ng=c.createGain();ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(g,t+.0015);ng.gain.exponentialRampToValueAtTime(.0003,t+dec);n.connect(hp);hp.connect(bp);bp.connect(ng);ng.connect(this.out);n.start(t);n.stop(t+dec+.02);
+  const b=c.createOscillator(),bgN=c.createGain();b.type='triangle';b.frequency.setValueAtTime(body,t);b.frequency.exponentialRampToValueAtTime(body*.82,t+bd);bgN.gain.setValueAtTime(.0001,t);bgN.gain.exponentialRampToValueAtTime(bg,t+.002);bgN.gain.exponentialRampToValueAtTime(.0003,t+bd);b.connect(bgN);bgN.connect(this.out);b.start(t);b.stop(t+bd+.02);
+  const l=c.createOscillator(),lg=c.createGain();l.type='sine';l.frequency.setValueAtTime(150,t);l.frequency.exponentialRampToValueAtTime(90,t+.04);lg.gain.setValueAtTime(.0001,t);lg.gain.exponentialRampToValueAtTime(g*.35,t+.002);lg.gain.exponentialRampToValueAtTime(.0003,t+.045);l.connect(lg);lg.connect(this.out);l.start(t);l.stop(t+.06)},
  tone(t,f,dur,g=.16,type='sine'){const c=this.ctx;const o=c.createOscillator(),ga=c.createGain();o.type=type;o.frequency.value=f;ga.gain.setValueAtTime(.0001,t);ga.gain.exponentialRampToValueAtTime(g,t+.012);ga.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(ga);ga.connect(this.out);o.start(t);o.stop(t+dur+.05)},
  play(k){const c=this.ac();if(!c)return;const t=c.currentTime+.005;
   switch(k){
-   case'move':this.knock(t,1900,.55,.07);break;
-   case'cap':this.knock(t,1100,.9,.11);this.knock(t+.035,2600,.35,.06);break;
-   case'castle':this.knock(t,1800,.5,.06);this.knock(t+.1,1500,.5,.07);break;
-   case'check':this.knock(t,1900,.5,.07);this.tone(t+.02,1046,.35,.12);this.tone(t+.02,1568,.3,.07);break;
-   case'promo':this.knock(t,1900,.5,.07);[660,880,1320].forEach((f,i)=>this.tone(t+.05+i*.06,f,.18,.1,'triangle'));break;
-   case'start':this.tone(t,523,.18,.13,'triangle');this.tone(t+.12,784,.3,.13,'triangle');break;
-   case'win':[523,659,784,1046].forEach((f,i)=>this.tone(t+i*.1,f,.35,.13,'triangle'));break;
-   case'lose':[392,330,262].forEach((f,i)=>this.tone(t+i*.14,f,.4,.12,'triangle'));break;
-   case'draw':this.tone(t,440,.3,.12,'triangle');this.tone(t+.16,440,.3,.1,'triangle');break;
-   case'ok':this.tone(t,880,.12,.13);this.tone(t+.08,1320,.25,.13);break;
-   case'bad':this.tone(t,196,.22,.12,'square');break;
-   case'star':this.tone(t,1568,.12,.1);this.tone(t+.06,2093,.18,.09);break;
-   case'notify':this.tone(t,988,.15,.13);this.tone(t+.13,1319,.3,.13);break;
-   case'badge':[784,988,1175,1568].forEach((f,i)=>this.tone(t+i*.07,f,.3,.1,'triangle'));break;
-   case'tick':this.knock(t,3200,.18,.03);break;
-   case'ui':this.knock(t,2600,.12,.03);break;
+   case'move':this.tok(t);break;
+   case'cap':this.tok(t,{bp:2300,g:1,dec:.05,body:540,bg:.5,bd:.08,q:.9});this.tok(t+.016,{bp:3900,g:.45,dec:.028,body:980,bg:.14,bd:.04});break;
+   case'castle':this.tok(t,{body:700});this.tok(t+.085,{body:620,g:.6});break;
+   case'check':this.tok(t);this.tone(t+.015,1175,.32,.09);this.tone(t+.015,1760,.26,.05);break;
+   case'promo':this.tok(t);[660,880,1320].forEach((f,i)=>this.tone(t+.05+i*.06,f,.18,.09,'triangle'));break;
+   case'start':this.tone(t,523,.18,.12,'triangle');this.tone(t+.12,784,.3,.12,'triangle');break;
+   case'win':[523,659,784,1046].forEach((f,i)=>this.tone(t+i*.1,f,.35,.12,'triangle'));break;
+   case'lose':[392,330,262].forEach((f,i)=>this.tone(t+i*.14,f,.4,.11,'triangle'));break;
+   case'draw':this.tone(t,440,.3,.11,'triangle');this.tone(t+.16,440,.3,.09,'triangle');break;
+   case'ok':this.tone(t,880,.12,.12);this.tone(t+.08,1320,.25,.12);break;
+   case'bad':this.tone(t,196,.22,.1,'square');break;
+   case'star':this.tone(t,1568,.12,.09);this.tone(t+.06,2093,.18,.08);break;
+   case'notify':this.tone(t,988,.15,.12);this.tone(t+.13,1319,.3,.12);break;
+   case'badge':[784,988,1175,1568].forEach((f,i)=>this.tone(t+i*.07,f,.3,.09,'triangle'));break;
+   case'tick':this.tok(t,{g:.25,body:1400,bg:.06,dec:.015});break;
+   case'ui':this.tok(t,{g:.12,body:1800,bg:.03,dec:.012,hp:3000,bp:5000});break;
   }}};
 const snd=k=>SFX.play(k);
 function sndMove(m,ch){if(!m)return;if(ch.in_check())snd('check');else if(m.promotion)snd('promo');else if(m.flags&&(m.flags.includes('k')||m.flags.includes('q')))snd('castle');else if(m.captured)snd('cap');else snd('move')}
