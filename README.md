@@ -2,7 +2,7 @@
 
 **Бесплатная шахматная школа — от первых ходов до гроссмейстера.**
 
-▶ Играть: открой сайт этого репозитория на GitHub Pages (ссылка справа, в блоке «About» → «Website»).
+▶ **Играть: https://accabzala2-coder.github.io/chelearns/**
 
 ![CheLearns](thumb.png)
 
